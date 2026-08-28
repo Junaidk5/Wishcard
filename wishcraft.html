@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>WishCraft – Festival Greeting Card Generator</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Inter, sans-serif;
+      min-height: 100vh;
+
+      background:
+        radial-gradient(
+          circle at top left,
+          #312e81,
+          transparent 35%
+        ),
+        radial-gradient(
+          circle at bottom right,
+          #0f766e,
+          transparent 35%
+        ),
+        #09090b;
+
+      color: #ffffff;
+    }
+
+    /* Glass Effect */
+
+    .glass {
+      background: rgba(255,255,255,.09);
+
+      border: 1px solid rgba(255,255,255,.14);
+
+      backdrop-filter: blur(16px);
+
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Input Controls */
+
+    .control {
+      width: 100%;
+
+      border-radius: 12px;
+
+      border: 1px solid rgba(255,255,255,.14);
+
+      background: rgba(0,0,0,.22);
+
+      color: #ffffff;
+
+      padding: 11px 12px;
+
+      outline: none;
+
+      transition: .2s;
+    }
+
+    .control:focus {
+
+      border-color: rgba(255,255,255,.45);
+
+      box-shadow:
+        0 0 0 3px rgba(255,255,255,.08);
+    }
+
+    textarea.control {
+
+      resize: vertical;
+
+      min-height: 105px;
+    }
+
+    /* Buttons */
+
+    .festival-btn,
+    .option-btn {
+
+      transition:
+        transform .2s,
+        border-color .2s,
+        background .2s;
+    }
+
+    .festival-btn:hover,
+    .option-btn:hover {
+
+      transform: translateY(-2px);
+    }
+
+    .selected {
+
+      border-color:
+        rgba(255,255,255,.75) !important;
+
+      background:
+        rgba(255,255,255,.18) !important;
+
+      box-shadow:
+        0 8px 24px rgba(0,0,0,.15);
+    }
+
+    /* Card */
+
+    .card-wrap {
+
+      width: min(100%, 480px);
+
+      margin: auto;
+    }
+
+    #greetingCard {
+
+      width: 100%;
+
+      aspect-ratio: 4 / 5;
+
+      position: relative;
+
+      overflow: hidden;
+
+      isolation: isolate;
+
+      border-radius: 28px;
+
+      color: var(--text, #fff);
+
+      background: var(--bg, #064e3b);
+
+      box-shadow:
+        0 30px 70px rgba(0,0,0,.42);
+
+      transition: .35s ease;
+    }
+
+    #greetingCard::before {
+
+      content: "";
+
+      position: absolute;
+
+      inset: 0;
+
+      background:
+
+        radial-gradient(
+          circle at 15% 15%,
+          rgba(255,255,255,.2),
+          transparent 20%
+        ),
+
+        radial-gradient(
+          circle at 85% 80%,
+          rgba(255,255,255,.14),
+          transparent 25%
+        );
+
+      pointer-events: none;
+
+      z-index: -1;
+    }
+
+    /* Card Content */
+
+    .card-content {
+
+      position: relative;
+
+      z-index: 3;
+
+      height: 100%;
+
+      padding: 8% 9%;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      text-align: center;
+    }
+
+    .card-title {
+
+      font-size:
+        clamp(2rem, 8vw, 3.3rem);
+
+      line-height: 1;
+
+      font-weight: 800;
+
+      text-shadow:
+        0 4px 18px rgba(0,0,0,.2);
+    }
+
+    .card-message {
+
+      white-space: pre-line;
+
+      overflow-wrap: anywhere;
+
+      max-width: 92%;
+
+      line-height: 1.45;
+    }
+
+    /* Photo */
+
+    .photo {
+
+      width: 82px;
+
+      height: 82px;
+
+      border-radius: 50%;
+
+      object-fit: cover;
+
+      border:
+        4px solid var(--accent, #fbbf24);
+
+      box-shadow:
+        0 10px 30px rgba(0,0,0,.25);
+
+      background:
+        rgba(255,255,255,.15);
+    }
+
+    .photo-placeholder {
+
+      width: 82px;
+
+      height: 82px;
+
+      border-radius: 50%;
+
+      border:
+        4px solid var(--accent, #fbbf24);
+
+      display: grid;
+
+      place-items: center;
+
+      font-size: 2rem;
+
+      background:
+        rgba(255,255,255,.12);
+    }
+
+    /* Decorations */
+
+    .deco {
+
+      position: absolute;
+
+      z-index: 1;
+
+      user-select: none;
+
+      pointer-events: none;
+    }
+
+    .d1 {
+
+      top: 3%;
+
+      left: 5%;
+
+      font-size: 2rem;
+
+      animation:
+        float 4s ease-in-out infinite;
+    }
+
+    .d2 {
+
+      top: 5%;
+
+      right: 6%;
+
+      font-size: 2rem;
+
+      animation:
+        float 5s ease-in-out infinite reverse;
+    }
+
+    .d3 {
+
+      bottom: 9%;
+
+      left: 5%;
+
+      font-size: 2rem;
+
+      animation:
+        float 4.5s ease-in-out infinite;
+    }
+
+    .d4 {
+
+      bottom: 5%;
+
+      right: 6%;
+
+      font-size: 2rem;
+
+      animation:
+        float 5.5s ease-in-out infinite reverse;
+    }
+
+    .d5 {
+
+      top: 43%;
+
+      left: 3%;
+
+      font-size: 1.3rem;
+
+      opacity: .7;
+    }
+
+    .d6 {
+
+      top: 38%;
+
+      right: 3%;
+
+      font-size: 1.3rem;
+
+      opacity: .7;
+    }
+
+    @keyframes float {
+
+      50% {
+
+        transform:
+          translateY(-9px)
+          rotate(5deg);
+      }
+    }
+
+    @keyframes fade {
+
+      from {
+
+        opacity: 0;
+
+        transform:
+          translateY(8px);
+      }
+
+      to {
+
+        opacity: 1;
+
+        transform:
+          translateY(0);
+      }
+    }
+
+    .fade-in {
+
+      animation:
+        fade .35s ease both;
+    }
+
+    /* Frames */
+
+    .frame-floral {
+
+      border:
+        7px solid #f9a8d4;
+
+      box-shadow:
+        inset 0 0 0 4px #fce7f3,
+        0 30px 70px rgba(0,0,0,.42);
+    }
+
+    .frame-neon {
+
+      border:
+        3px solid var(--accent);
+
+      box-shadow:
+        inset 0 0 28px var(--accent),
+        0 0 28px var(--accent),
+        0 30px 70px rgba(0,0,0,.42);
+    }
+
+    .frame-gold {
+
+      border:
+        7px double #fbbf24;
+
+      box-shadow:
+        inset 0 0 0 3px #fde68a,
+        0 30px 70px rgba(0,0,0,.42);
+    }
+
+    .frame-minimal {
+
+      border:
+        2px solid rgba(255,255,255,.75);
+    }
+
+    .frame-elegant {
+
+      border:
+        5px solid rgba(255,255,255,.45);
+
+      box-shadow:
+        inset 0 0 0 2px var(--accent),
+        0 30px 70px rgba(0,0,0,.42);
+    }
+
+    .frame-festive {
+
+      border:
+        6px dashed var(--accent);
+    }
+
+    /* Fonts */
+
+    .font-script {
+
+      font-family:
+        "Dancing Script",
+        cursive;
+    }
+
+    .font-sans {
+
+      font-family:
+        "Poppins",
+        sans-serif;
+    }
+
+    .font-bold {
+
+      font-family:
+        Inter,
+        sans-serif;
+
+      font-weight: 800;
+    }
+
+    .font-serif {
+
+      font-family:
+        "Playfair Display",
+        serif;
+    }
+
+    .font-playful {
+
+      font-family:
+        "Baloo 2",
+        cursive;
+    }
+
+    /* Themes */
+
+    .theme-emerald {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #064e3b,
+          #047857 55%,
+          #022c22
+        );
+
+      --accent: #fbbf24;
+
+      --text: #fff;
+    }
+
+    .theme-gold {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #3b2504,
+          #8a5a12 55%,
+          #211303
+        );
+
+      --accent: #fde68a;
+
+      --text: #fff;
+    }
+
+    .theme-sunset {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #7c2d12,
+          #ea580c 55%,
+          #7f1d1d
+        );
+
+      --accent: #fed7aa;
+
+      --text: #fff;
+    }
+
+    .theme-rose {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #831843,
+          #be185d 55%,
+          #500724
+        );
+
+      --accent: #fbcfe8;
+
+      --text: #fff;
+    }
+
+    .theme-ocean {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #082f49,
+          #0369a1 55%,
+          #0c4a6e
+        );
+
+      --accent: #bae6fd;
+
+      --text: #fff;
+    }
+
+    .theme-purple {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #3b0764,
+          #7e22ce 55%,
+          #2e1065
+        );
+
+      --accent: #e9d5ff;
+
+      --text: #fff;
+    }
+
+    .theme-white {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #ffffff,
+          #f4f4f5
+        );
+
+      --accent: #7c3aed;
+
+      --text: #18181b;
+    }
+
+    .theme-dark {
+
+      --bg:
+        linear-gradient(
+          145deg,
+          #09090b,
+          #27272a 55%,
+          #000
+        );
+
+      --accent: #fbbf24;
+
+      --text: #fff;
+    }
+
+    .theme-white .deco {
+
+      filter: none;
+    }
+
+    .theme-white .card-title,
+    .theme-white .card-message {
+
+      text-shadow: none;
+    }
+
+    /* Toast */
+
+    .toast {
+
+      position: fixed;
+
+      left: 50%;
+
+      bottom: 22px;
+
+      transform:
+        translate(-50%, 30px);
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      z-index: 100;
+
+      transition: .3s;
+    }
+
+    .toast.show {
+
+      opacity: 1;
+
+      transform:
+        translate(-50%, 0);
+    }
+
+    /* Color Picker */
+
+    input[type="color"] {
+
+      height: 44px;
+
+      padding: 4px;
+
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+
+  <header class="max-w-7xl mx-auto px-4 pt-6 pb-4">
+
+    <div
+      class="glass rounded-3xl px-5 py-4
+             flex items-center justify-between
+             gap-4"
+    >
+
+      <div>
+
+        <div class="flex items-center gap-2">
+
+          <span class="text-2xl">
+            ✨
+          </span>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold">
+            WishCraft
+          </h1>
+
+        </div>
+
+        <p class="text-white/65 text-sm mt-1">
+          Create • Customize • Share
+        </p>
+
+      </div>
+
+      <button
+        id="modeBtn"
+        class="glass rounded-xl px-3 py-2 text-sm"
+        aria-label="Toggle dark mode"
+      >
+        ☀️ Light
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- ================= MAIN ================= -->
+
+  <main class="max-w-7xl mx-auto px-4 pb-10">
+
+    <div
+      class="grid
+             lg:grid-cols-[minmax(320px,1fr)_minmax(350px,520px)]
+             gap-6
+             items-start"
+    >
+
+
+      <!-- ========================================= -->
+      <!-- LEFT CUSTOMIZATION PANEL -->
+      <!-- ========================================= -->
+
+      <section class="glass rounded-3xl p-5">
+
+        <div class="mb-5">
+
+          <h2 class="text-xl font-bold">
+            Create your card
+          </h2>
+
+          <p class="text-white/60 text-sm">
+            Personalize every detail in real time.
+          </p>
+
+        </div>
+
+
+        <!-- FESTIVAL SELECTOR -->
+
+        <label
+          class="block text-sm font-semibold mb-2"
+        >
+          Festival / Event
+        </label>
+
+        <div
+          id="festivalGrid"
+          class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4"
+        >
+        </div>
+
+
+        <!-- CUSTOM EVENT -->
+
+        <div
+          id="customWrap"
+          class="hidden mb-4"
+        >
+
+          <label
+            for="customEvent"
+            class="block text-sm font-semibold mb-2"
+          >
+            Custom Event Name
+          </label>
+
+          <input
+            id="customEvent"
+            class="control"
+            placeholder="e.g. Best Wishes Day"
+            maxlength="50"
+          >
+
+        </div>
+
+
+        <!-- USER INFORMATION -->
+
+        <div class="space-y-4">
+
+
+          <!-- SENDER -->
+
+          <div>
+
+            <label
+              for="sender"
+              class="block text-sm font-semibold mb-2"
+            >
+              Sender Name
+            </label>
+
+            <input
+              id="sender"
+              class="control"
+              placeholder="Enter your name"
+              maxlength="40"
+            >
+
+          </div>
+
+
+          <!-- RECIPIENT -->
+
+          <div>
+
+            <label
+              for="recipient"
+              class="block text-sm font-semibold mb-2"
+            >
+              Recipient Name
+
+              <span class="text-white/40">
+                (optional)
+              </span>
+
+            </label>
+
+            <input
+              id="recipient"
+              class="control"
+              placeholder="Enter recipient name"
+              maxlength="40"
+            >
+
+          </div>
+
+
+          <!-- MESSAGE -->
+
+          <div>
+
+            <div
+              class="flex justify-between items-center mb-2"
+            >
+
+              <label
+                for="message"
+                class="text-sm font-semibold"
+              >
+                Custom Message
+              </label>
+
+              <span
+                id="counter"
+                class="text-xs text-white/50"
+              >
+                0/500
+              </span>
+
+            </div>
+
+            <textarea
+              id="message"
+              class="control"
+              maxlength="500"
+              placeholder="Write your wishes here..."
+            ></textarea>
+
+          </div>
+
+
+          <!-- DATE -->
+
+          <div>
+
+            <label
+              for="date"
+              class="block text-sm font-semibold mb-2"
+            >
+              Date
+            </label>
+
+            <input
+              id="date"
+              type="date"
+              class="control"
+            >
+
+            <label
+              class="flex items-center gap-2 mt-2
+                     text-sm text-white/75"
+            >
+
+              <input
+                id="todayCheck"
+                type="checkbox"
+                class="accent-emerald-400"
+              >
+
+              Use today's date automatically
+
+            </label>
+
+          </div>
+
+
+          <!-- PHOTO UPLOAD -->
+
+          <div>
+
+            <label
+              class="block text-sm font-semibold mb-2"
+            >
+              Your Photo
+            </label>
+
+            <input
+              id="photoInput"
+              type="file"
+              accept="image/png,image/jpeg,image/jpg"
+              class="control"
+            >
+
+            <p class="text-xs text-white/45 mt-2">
+              JPG, JPEG or PNG • Your photo stays in your browser.
+            </p>
+
+            <button
+              id="removePhoto"
+              class="mt-2 text-sm text-red-300
+                     hover:text-red-200 hidden"
+              type="button"
+            >
+              Remove photo
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- SEPARATOR -->
+
+        <hr class="border-white/10 my-6">
+
+
+        <!-- FRAME -->
+
+        <label
+          class="block text-sm font-semibold mb-2"
+        >
+          Frame
+        </label>
+
+        <div
+          id="frameOptions"
+          class="grid grid-cols-3 gap-2 mb-5"
+        >
+        </div>
+
+
+        <!-- FONT -->
+
+        <label
+          class="block text-sm font-semibold mb-2"
+        >
+          Font
+        </label>
+
+        <div
+          id="fontOptions"
+          class="grid grid-cols-2 gap-2 mb-5"
+        >
+        </div>
+
+
+        <!-- THEME -->
+
+        <label
+          class="block text-sm font-semibold mb-2"
+        >
+          Theme
+        </label>
+
+        <div
+          id="themeOptions"
+          class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5"
+        >
+        </div>
+
+
+        <!-- COLORS -->
+
+        <div
+          class="grid grid-cols-2 gap-3 mb-6"
+        >
+
+          <!-- TEXT COLOR -->
+
+          <div>
+
+            <label
+              for="textColor"
+              class="block text-sm font-semibold mb-2"
+            >
+              Text Color
+            </label>
+
+            <input
+              id="textColor"
+              type="color"
+              value="#ffffff"
+              class="control"
+            >
+
+          </div>
+
+
+          <!-- ACCENT COLOR -->
+
+          <div>
+
+            <label
+              for="accentColor"
+              class="block text-sm font-semibold mb-2"
+            >
+              Accent Color
+            </label>
+
+            <input
+              id="accentColor"
+              type="color"
+              value="#fbbf24"
+              class="control"
+            >
+
+          </div>
+
+        </div>
+
+
+        <!-- RESET -->
+
+        <button
+          id="resetBtn"
+          type="button"
+          class="w-full rounded-xl
+                 border border-white/15
+                 bg-white/5
+                 hover:bg-white/10
+                 py-3
+                 font-semibold
+                 transition"
+        >
+          ↻ Reset
+        </button>
+
+      </section>
+
+
+      <!-- ========================================= -->
+      <!-- RIGHT PREVIEW PANEL -->
+      <!-- ========================================= -->
+
+      <section class="lg:sticky lg:top-4">
+
+
+        <!-- PREVIEW TITLE -->
+
+        <div class="text-center mb-4">
+
+          <h2 class="text-xl font-bold">
+            Live Preview
+          </h2>
+
+          <p class="text-white/55 text-sm">
+            Your card updates instantly.
+          </p>
+
+        </div>
+
+
+        <!-- CARD -->
+
+        <div class="card-wrap">
+
+          <div
+            id="greetingCard"
+            class="theme-emerald
+                   frame-gold
+                   font-sans"
+          >
+
+
+            <!-- DECORATIONS -->
+
+            <span
+              id="dec1"
+              class="deco d1"
+            >
+              🌙
+            </span>
+
+            <span
+              id="dec2"
+              class="deco d2"
+            >
+              ✨
+            </span>
+
+            <span
+              id="dec3"
+              class="deco d3"
+            >
+              🏮
+            </span>
+
+            <span
+              id="dec4"
+              class="deco d4"
+            >
+              ⭐
+            </span>
+
+            <span
+              id="dec5"
+              class="deco d5"
+            >
+              ✦
+            </span>
+
+            <span
+              id="dec6"
+              class="deco d6"
+            >
+              ✦
+            </span>
+
+
+            <!-- CARD CONTENT -->
+
+            <div class="card-content">
+
+
+              <!-- SMALL HEADER -->
+
+              <div
+                class="text-xs
+                       uppercase
+                       tracking-[.3em]
+                       opacity-70
+                       mb-3"
+              >
+                A special wish for you
+              </div>
+
+
+              <!-- TITLE -->
+
+              <div
+                id="cardTitle"
+                class="card-title font-bold"
+              >
+                Eid Mubarak
+              </div>
+
+
+              <!-- PHOTO -->
+
+              <div
+                id="photoArea"
+                class="my-4"
+              >
+
+                <!-- DEFAULT PHOTO -->
+
+                <div
+                  id="photoPlaceholder"
+                  class="photo-placeholder"
+                >
+                  👤
+                </div>
+
+
+                <!-- USER PHOTO -->
+
+                <img
+                  id="cardPhoto"
+                  class="photo hidden"
+                  alt="Uploaded greeting card photo"
+                >
+
+              </div>
+
+
+              <!-- RECIPIENT -->
+
+              <div
+                id="cardRecipient"
+                class="font-semibold
+                       text-xl
+                       min-h-[28px]"
+              >
+              </div>
+
+
+              <!-- MESSAGE -->
+
+              <div
+                id="cardMessage"
+                class="card-message
+                       mt-3
+                       text-base
+                       sm:text-lg
+                       opacity-95"
+              >
+                May this special occasion bring
+                happiness, peace, success and
+                countless beautiful moments to
+                you and your family.
+              </div>
+
+
+              <!-- FOOTER -->
+
+              <div class="mt-auto w-full">
+
+                <div
+                  class="h-px
+                         bg-current
+                         opacity-20
+                         mb-3"
+                >
+                </div>
+
+
+                <!-- DATE -->
+
+                <div
+                  id="cardDate"
+                  class="text-sm opacity-75"
+                >
+                </div>
+
+
+                <!-- CREDIT -->
+
+                <div
+                  id="cardSender"
+                  class="font-semibold
+                         mt-2
+                         text-sm"
+                >
+                  Created with ❤️ by You
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div
+          class="grid
+                 sm:grid-cols-3
+                 gap-2
+                 mt-4"
+        >
+
+          <!-- DOWNLOAD -->
+
+          <button
+            id="downloadBtn"
+            type="button"
+            class="rounded-xl
+                   bg-white
+                   text-zinc-900
+                   py-3
+                   font-bold
+                   hover:scale-[1.02]
+                   transition"
+          >
+            📥 Download
+          </button>
+
+
+          <!-- WHATSAPP -->
+
+          <button
+            id="whatsappBtn"
+            type="button"
+            class="rounded-xl
+                   bg-emerald-500
+                   py-3
+                   font-bold
+                   hover:scale-[1.02]
+                   transition"
+          >
+            💬 WhatsApp
+          </button>
+
+
+          <!-- SHARE -->
+
+          <button
+            id="shareBtn"
+            type="button"
+            class="rounded-xl
+                   bg-indigo-500
+                   py-3
+                   font-bold
+                   hover:scale-[1.02]
+                   transition"
+          >
+            ↗ Share
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+
+  <!-- ================= TOAST ================= -->
+
+  <div
+    id="toast"
+    class="toast
+           glass
+           rounded-full
+           px-5
+           py-3
+           text-sm
+           font-semibold
+           shadow-2xl"
+  >
+  </div>
+  <script>
+(() => {
+  "use strict";
+
+  /* ==========================================
+     WISHCRAFT DATA
+     ========================================== */
+
+  const festivals = [
+
+    [
+      "eid",
+      "🌙",
+      "Eid Mubarak",
+      "May this Eid bring happiness, peace, success and countless blessings to you and your family.",
+      "theme-emerald",
+      ["🌙","✨","🏮","⭐"]
+    ],
+
+    [
+      "adha",
+      "🐑",
+      "Eid-ul-Adha",
+      "May Allah bless you and your family with peace, happiness and prosperity on this blessed Eid.",
+      "theme-emerald",
+      ["🌙","✨","🐑","⭐"]
+    ],
+
+    [
+      "ramadan",
+      "🌙",
+      "Ramadan Mubarak",
+      "May this holy month fill your heart with peace, your home with blessings and your life with happiness.",
+      "theme-purple",
+      ["🌙","✨","🏮","☪️"]
+    ],
+
+    [
+      "diwali",
+      "🪔",
+      "Happy Diwali",
+      "May the festival of lights fill your life with joy, prosperity, peace and endless happiness.",
+      "theme-gold",
+      ["🪔","✨","🪔","🎇"]
+    ],
+
+    [
+      "holi",
+      "🎨",
+      "Happy Holi",
+      "May your life be filled with beautiful colors, laughter, love and unforgettable moments. Happy Holi!",
+      "theme-sunset",
+      ["🎨","🌈","🎉","✨"]
+    ],
+
+    [
+      "christmas",
+      "🎄",
+      "Merry Christmas",
+      "May your Christmas be filled with love, laughter, peace and wonderful memories with your loved ones.",
+      "theme-emerald",
+      ["🎄","❄️","🎁","⭐"]
+    ],
+
+    [
+      "newyear",
+      "🎆",
+      "Happy New Year",
+      "Wishing you a bright new year filled with success, good health, happiness and beautiful new beginnings.",
+      "theme-ocean",
+      ["🎆","🥂","✨","🎉"]
+    ],
+
+    [
+      "republic",
+      "🇮🇳",
+      "Happy Republic Day",
+      "Let us celebrate the spirit of our nation and always be proud of our unity, courage and freedom.",
+      "theme-sunset",
+      ["🇮🇳","⭐","🕊️","✨"]
+    ],
+
+    [
+      "independence",
+      "🇮🇳",
+      "Happy Independence Day",
+      "May the spirit of freedom always inspire us to build a stronger, peaceful and brighter India.",
+      "theme-ocean",
+      ["🇮🇳","🕊️","⭐","✨"]
+    ],
+
+    [
+      "rakhi",
+      "🎀",
+      "Happy Raksha Bandhan",
+      "Wishing you a beautiful Raksha Bandhan filled with love, laughter and an unbreakable bond.",
+      "theme-rose",
+      ["🎀","💖","✨","🌸"]
+    ],
+
+    [
+      "janmashtami",
+      "🦚",
+      "Happy Janmashtami",
+      "May Lord Krishna fill your life with love, peace, happiness and divine blessings.",
+      "theme-purple",
+      ["🦚","🪈","✨","🪷"]
+    ],
+
+    [
+      "ganesh",
+      "🐘",
+      "Happy Ganesh Chaturthi",
+      "May Lord Ganesha remove every obstacle and bless your life with wisdom, happiness and prosperity.",
+      "theme-sunset",
+      ["🐘","🌺","✨","🪔"]
+    ],
+
+    [
+      "dussehra",
+      "🏹",
+      "Happy Dussehra",
+      "May goodness, courage and truth always win. Wishing you peace, success and happiness.",
+      "theme-gold",
+      ["🏹","🔥","✨","🌸"]
+    ],
+
+    [
+      "birthday",
+      "🎂",
+      "Happy Birthday",
+      "May your birthday bring you endless smiles, wonderful memories and all the happiness you deserve.",
+      "theme-rose",
+      ["🎂","🎈","🎁","🎉"]
+    ],
+
+    [
+      "anniversary",
+      "💍",
+      "Happy Anniversary",
+      "Wishing you both a lifetime of love, laughter, understanding and beautiful memories together.",
+      "theme-rose",
+      ["💍","❤️","🌹","✨"]
+    ],
+
+    [
+      "wedding",
+      "💐",
+      "Congratulations",
+      "Wishing you a beautiful journey together filled with love, respect, laughter and happiness.",
+      "theme-rose",
+      ["💐","💍","❤️","✨"]
+    ],
+
+    [
+      "congrats",
+      "🎉",
+      "Congratulations",
+      "Many congratulations! May this achievement open the door to even greater success and happiness.",
+      "theme-ocean",
+      ["🎉","🏆","✨","🎊"]
+    ],
+
+    [
+      "thanks",
+      "🙏",
+      "Thank You",
+      "Thank you for being wonderful. Your kindness, support and presence mean more than words can say.",
+      "theme-purple",
+      ["🙏","💖","✨","🌸"]
+    ],
+
+    [
+      "morning",
+      "☀️",
+      "Good Morning",
+      "Good morning! May your day begin with a smile and be filled with positivity, peace and success.",
+      "theme-sunset",
+      ["☀️","🌸","☕","✨"]
+    ],
+
+    [
+      "custom",
+      "✨",
+      "Custom Event",
+      "Wishing you happiness, success, peace and countless beautiful moments on this special occasion.",
+      "theme-purple",
+      ["✨","🌟","💫","🎉"]
+    ]
+
+  ];
+
+
+  /* ==========================================
+     FRAME OPTIONS
+     ========================================== */
+
+  const frames = [
+
+    [
+      "floral",
+      "🌸 Floral",
+      "frame-floral"
+    ],
+
+    [
+      "neon",
+      "💡 Neon Glow",
+      "frame-neon"
+    ],
+
+    [
+      "gold",
+      "👑 Golden Royal",
+      "frame-gold"
+    ],
+
+    [
+      "minimal",
+      "▫️ Minimalist",
+      "frame-minimal"
+    ],
+
+    [
+      "elegant",
+      "✨ Elegant",
+      "frame-elegant"
+    ],
+
+    [
+      "festive",
+      "🎊 Festive",
+      "frame-festive"
+    ]
+
+  ];
+
+
+  /* ==========================================
+     FONT OPTIONS
+     ========================================== */
+
+  const fonts = [
+
+    [
+      "script",
+      "✍️ Script",
+      "font-script"
+    ],
+
+    [
+      "sans",
+      "Aa Modern",
+      "font-sans"
+    ],
+
+    [
+      "bold",
+      "𝗕 Bold",
+      "font-bold"
+    ],
+
+    [
+      "serif",
+      "𝑺 Serif",
+      "font-serif"
+    ],
+
+    [
+      "playful",
+      "😊 Playful",
+      "font-playful"
+    ]
+
+  ];
+
+
+  /* ==========================================
+     THEME OPTIONS
+     ========================================== */
+
+  const themes = [
+
+    [
+      "emerald",
+      "💚 Emerald",
+      "theme-emerald"
+    ],
+
+    [
+      "gold",
+      "👑 Royal Gold",
+      "theme-gold"
+    ],
+
+    [
+      "sunset",
+      "🌅 Sunset",
+      "theme-sunset"
+    ],
+
+    [
+      "rose",
+      "🌹 Rose",
+      "theme-rose"
+    ],
+
+    [
+      "ocean",
+      "🌊 Ocean",
+      "theme-ocean"
+    ],
+
+    [
+      "purple",
+      "💜 Purple",
+      "theme-purple"
+    ],
+
+    [
+      "white",
+      "🤍 Classic White",
+      "theme-white"
+    ],
+
+    [
+      "dark",
+      "🖤 Dark Luxury",
+      "theme-dark"
+    ]
+
+  ];
+
+
+  /* ==========================================
+     DOM HELPER
+     ========================================== */
+
+  const $ = id => document.getElementById(id);
+
+  const festivalGrid = $("festivalGrid");
+
+  const card = $("greetingCard");
+
+
+  /* ==========================================
+     DEFAULT STATE
+     ========================================== */
+
+  let state = {
+
+    festival: "eid",
+
+    frame: "gold",
+
+    font: "sans",
+
+    theme: "emerald",
+
+    textColor: "#ffffff",
+
+    accentColor: "#fbbf24",
+
+    photo: null,
+
+    lightMode: false
+
+  };
+
+
+  /* ==========================================
+     GET SELECTED FESTIVAL
+     ========================================== */
+
+  function getFestival() {
+
+    return festivals.find(
+      f => f[0] === state.festival
+    ) || festivals[0];
+
+  }
+
+
+  /* ==========================================
+     TODAY DATE
+     ========================================== */
+
+  function localDateString() {
+
+    const d = new Date();
+
+    const offset =
+      d.getTimezoneOffset();
+
+    return new Date(
+      d.getTime() - offset * 60000
+    )
+    .toISOString()
+    .slice(0,10);
+
+  }
+
+
+  /* ==========================================
+     FORMAT DATE
+     ========================================== */
+
+  function prettyDate(value) {
+
+    if (!value) return "";
+
+    const d =
+      new Date(value + "T00:00:00");
+
+    return d.toLocaleDateString(
+      undefined,
+      {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }
+    );
+
+  }
+
+
+  /* ==========================================
+     SAFE FILE NAME
+     ========================================== */
+
+  function slug(text) {
+
+    return text
+      .trim()
+      .replace(/[^a-z0-9]+/gi,"-")
+      .replace(/^-|-$/g,"")
+      || "wishcraft-card";
+
+  }
+
+
+  /* ==========================================
+     TOAST MESSAGE
+     ========================================== */
+
+  function showToast(message) {
+
+    const toast = $("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer =
+      setTimeout(() => {
+
+        toast.classList.remove("show");
+
+      }, 2200);
+
+  }
+
+
+  /* ==========================================
+     FESTIVAL BUTTONS
+     ========================================== */
+
+  function renderFestivalButtons() {
+
+    festivalGrid.innerHTML = "";
+
+    festivals.forEach(f => {
+
+      const button =
+        document.createElement("button");
+
+      button.type = "button";
+
+      button.className =
+        "festival-btn glass rounded-xl p-2 text-left border border-transparent";
+
+      button.dataset.id = f[0];
+
+      button.innerHTML = `
+
+        <div class="text-xl">
+          ${f[1]}
+        </div>
+
+        <div
+          class="text-xs mt-1
+                 font-semibold
+                 leading-tight"
+        >
+          ${f[2]}
+        </div>
+
+      `;
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          state.festival = f[0];
+
+          $("customWrap")
+            .classList
+            .toggle(
+              "hidden",
+              f[0] !== "custom"
+            );
+
+          $("message").value = f[3];
+
+          updateAll();
+
+        }
+      );
+
+      festivalGrid.appendChild(button);
+
+    });
+
+  }
+
+
+  /* ==========================================
+     GENERIC OPTIONS
+     ========================================== */
+
+  function renderOptions(
+    containerId,
+    items,
+    key
+  ) {
+
+    const container = $(containerId);
+
+    container.innerHTML = "";
+
+    items.forEach(item => {
+
+      const button =
+        document.createElement("button");
+
+      button.type = "button";
+
+      button.className =
+        "option-btn glass rounded-xl p-2 border border-transparent text-sm";
+
+      button.dataset.value = item[0];
+
+      button.textContent = item[1];
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          state[key] = item[0];
+
+          updateAll();
+
+        }
+      );
+
+      container.appendChild(button);
+
+    });
+
+  }
+
+
+  /* ==========================================
+     UPDATE SELECTED OPTIONS
+     ========================================== */
+
+  function updateSelections() {
+
+    document
+      .querySelectorAll(".festival-btn")
+      .forEach(button => {
+
+        button.classList.toggle(
+          "selected",
+          button.dataset.id === state.festival
+        );
+
+      });
+
+
+    document
+      .querySelectorAll("#frameOptions .option-btn")
+      .forEach(button => {
+
+        button.classList.toggle(
+          "selected",
+          button.dataset.value === state.frame
+        );
+
+      });
+
+
+    document
+      .querySelectorAll("#fontOptions .option-btn")
+      .forEach(button => {
+
+        button.classList.toggle(
+          "selected",
+          button.dataset.value === state.font
+        );
+
+      });
+
+
+    document
+      .querySelectorAll("#themeOptions .option-btn")
+      .forEach(button => {
+
+        button.classList.toggle(
+          "selected",
+          button.dataset.value === state.theme
+        );
+
+      });
+
+  }
+    /* ==========================================
+     UPDATE CARD DECORATIONS
+     ========================================== */
+
+  function updateDecorations() {
+
+    const festival = getFestival();
+
+    const decorations = festival[5];
+
+    $("dec1").textContent = decorations[0];
+    $("dec2").textContent = decorations[1];
+    $("dec3").textContent = decorations[2];
+    $("dec4").textContent = decorations[3];
+
+    /* Extra small decorations */
+
+    if (state.festival === "holi") {
+      $("dec5").textContent = "🟣";
+      $("dec6").textContent = "🟡";
+    }
+
+    else if (
+      state.festival === "christmas"
+    ) {
+      $("dec5").textContent = "❄️";
+      $("dec6").textContent = "❄️";
+    }
+
+    else if (
+      state.festival === "newyear"
+    ) {
+      $("dec5").textContent = "🎊";
+      $("dec6").textContent = "🎇";
+    }
+
+    else if (
+      state.festival === "birthday"
+    ) {
+      $("dec5").textContent = "🎈";
+      $("dec6").textContent = "🎁";
+    }
+
+    else {
+      $("dec5").textContent = "✦";
+      $("dec6").textContent = "✦";
+    }
+
+  }
+
+
+  /* ==========================================
+     UPDATE CARD THEME
+     ========================================== */
+
+  function updateCardTheme() {
+
+    /* Remove old theme classes */
+
+    themes.forEach(theme => {
+
+      card.classList.remove(theme[2]);
+
+    });
+
+
+    /* Remove old frame classes */
+
+    frames.forEach(frame => {
+
+      card.classList.remove(frame[2]);
+
+    });
+
+
+    /* Remove old font classes */
+
+    fonts.forEach(font => {
+
+      card.classList.remove(font[2]);
+
+    });
+
+
+    /* Add selected theme */
+
+    const selectedTheme =
+      themes.find(
+        theme => theme[0] === state.theme
+      );
+
+    if (selectedTheme) {
+
+      card.classList.add(
+        selectedTheme[2]
+      );
+
+    }
+
+
+    /* Add selected frame */
+
+    const selectedFrame =
+      frames.find(
+        frame => frame[0] === state.frame
+      );
+
+    if (selectedFrame) {
+
+      card.classList.add(
+        selectedFrame[2]
+      );
+
+    }
+
+
+    /* Add selected font */
+
+    const selectedFont =
+      fonts.find(
+        font => font[0] === state.font
+      );
+
+    if (selectedFont) {
+
+      card.classList.add(
+        selectedFont[2]
+      );
+
+    }
+
+
+    /* Custom colors */
+
+    card.style.setProperty(
+      "--text",
+      state.textColor
+    );
+
+    card.style.setProperty(
+      "--accent",
+      state.accentColor
+    );
+
+  }
+
+
+  /* ==========================================
+     UPDATE LIVE PREVIEW
+     ========================================== */
+
+  function updatePreview() {
+
+    const festival =
+      getFestival();
+
+
+    /* Title */
+
+    let title =
+      festival[2];
+
+
+    if (
+      state.festival === "custom"
+    ) {
+
+      const customName =
+        $("customEvent").value.trim();
+
+      if (customName) {
+
+        title = customName;
+
+      } else {
+
+        title = "Custom Event";
+
+      }
+
+    }
+
+
+    $("cardTitle").textContent =
+      title;
+
+
+    /* Recipient */
+
+    const recipient =
+      $("recipient").value.trim();
+
+
+    if (recipient) {
+
+      $("cardRecipient").textContent =
+        "Dear " + recipient + ",";
+
+    } else {
+
+      $("cardRecipient").textContent =
+        "";
+
+    }
+
+
+    /* Message */
+
+    const message =
+      $("message").value.trim();
+
+
+    $("cardMessage").textContent =
+      message ||
+      festival[3];
+
+
+    /* Sender */
+
+    const sender =
+      $("sender").value.trim();
+
+
+    if (sender) {
+
+      $("cardSender").textContent =
+        "Created with ❤️ by " + sender;
+
+    } else {
+
+      $("cardSender").textContent =
+        "Created with ❤️ by You";
+
+    }
+
+
+    /* Date */
+
+    const date =
+      $("date").value;
+
+
+    $("cardDate").textContent =
+      prettyDate(date);
+
+
+    /* Character Counter */
+
+    $("counter").textContent =
+      `${$("message").value.length}/500`;
+
+
+    /* Photo */
+
+    updatePhotoPreview();
+
+
+    /* Decorations */
+
+    updateDecorations();
+
+
+    /* Theme / Frame / Font */
+
+    updateCardTheme();
+
+
+    /* Animation */
+
+    card.classList.remove(
+      "fade-in"
+    );
+
+    void card.offsetWidth;
+
+    card.classList.add(
+      "fade-in"
+    );
+
+  }
+
+
+  /* ==========================================
+     PHOTO PREVIEW
+     ========================================== */
+
+  function updatePhotoPreview() {
+
+    const photo =
+      $("cardPhoto");
+
+    const placeholder =
+      $("photoPlaceholder");
+
+
+    if (state.photo) {
+
+      photo.src =
+        state.photo;
+
+      photo.classList.remove(
+        "hidden"
+      );
+
+      placeholder.classList.add(
+        "hidden"
+      );
+
+      $("removePhoto")
+        .classList
+        .remove("hidden");
+
+    }
+
+    else {
+
+      photo.src = "";
+
+      photo.classList.add(
+        "hidden"
+      );
+
+      placeholder.classList.remove(
+        "hidden"
+      );
+
+      $("removePhoto")
+        .classList
+        .add("hidden");
+
+    }
+
+  }
+
+
+  /* ==========================================
+     IMAGE UPLOAD
+     ========================================== */
+
+  $("photoInput")
+    .addEventListener(
+      "change",
+      function(event) {
+
+        const file =
+          event.target.files[0];
+
+        if (!file) {
+
+          return;
+
+        }
+
+
+        /* Check file type */
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/jpg",
+          "image/png"
+        ];
+
+
+        if (
+          !allowedTypes.includes(
+            file.type
+          )
+        ) {
+
+          showToast(
+            "Please select a JPG or PNG image."
+          );
+
+          event.target.value = "";
+
+          return;
+
+        }
+
+
+        /* Check file size */
+
+        if (
+          file.size > 8 * 1024 * 1024
+        ) {
+
+          showToast(
+            "Image should be smaller than 8MB."
+          );
+
+          event.target.value = "";
+
+          return;
+
+        }
+
+
+        const reader =
+          new FileReader();
+
+
+        reader.onload = function(e) {
+
+          state.photo =
+            e.target.result;
+
+          updatePreview();
+
+          showToast(
+            "Photo added successfully ❤️"
+          );
+
+        };
+
+
+        reader.onerror = function() {
+
+          showToast(
+            "Unable to read this image."
+          );
+
+        };
+
+
+        reader.readAsDataURL(file);
+
+      }
+    );
+
+
+  /* ==========================================
+     REMOVE PHOTO
+     ========================================== */
+
+  $("removePhoto")
+    .addEventListener(
+      "click",
+      function() {
+
+        state.photo = null;
+
+        $("photoInput").value = "";
+
+        updatePreview();
+
+        showToast(
+          "Photo removed."
+        );
+
+      }
+    );
+
+
+  /* ==========================================
+     CUSTOM EVENT
+     ========================================== */
+
+  $("customEvent")
+    .addEventListener(
+      "input",
+      function() {
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     SENDER INPUT
+     ========================================== */
+
+  $("sender")
+    .addEventListener(
+      "input",
+      function() {
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     RECIPIENT INPUT
+     ========================================== */
+
+  $("recipient")
+    .addEventListener(
+      "input",
+      function() {
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     MESSAGE INPUT
+     ========================================== */
+
+  $("message")
+    .addEventListener(
+      "input",
+      function() {
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     DATE INPUT
+     ========================================== */
+
+  $("date")
+    .addEventListener(
+      "change",
+      function() {
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     TODAY DATE CHECKBOX
+     ========================================== */
+
+  $("todayCheck")
+    .addEventListener(
+      "change",
+      function() {
+
+        if (this.checked) {
+
+          $("date").value =
+            localDateString();
+
+          updatePreview();
+
+        }
+
+      }
+    );
+
+
+  /* ==========================================
+     TEXT COLOR
+     ========================================== */
+
+  $("textColor")
+    .addEventListener(
+      "input",
+      function() {
+
+        state.textColor =
+          this.value;
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     ACCENT COLOR
+     ========================================== */
+
+  $("accentColor")
+    .addEventListener(
+      "input",
+      function() {
+
+        state.accentColor =
+          this.value;
+
+        updatePreview();
+
+      }
+    );
+
+
+  /* ==========================================
+     RESET FUNCTION
+     ========================================== */
+
+  $("resetBtn")
+    .addEventListener(
+      "click",
+      function() {
+
+        state = {
+
+          festival: "eid",
+
+          frame: "gold",
+
+          font: "sans",
+
+          theme: "emerald",
+
+          textColor: "#ffffff",
+
+          accentColor: "#fbbf24",
+
+          photo: null,
+
+          lightMode: false
+
+        };
+
+
+        $("sender").value = "";
+
+        $("recipient").value = "";
+
+        $("customEvent").value = "";
+
+        $("message").value =
+          festivals[0][3];
+
+        $("date").value =
+          localDateString();
+
+        $("todayCheck").checked =
+          true;
+
+        $("photoInput").value = "";
+
+        $("textColor").value =
+          "#ffffff";
+
+        $("accentColor").value =
+          "#fbbf24";
+
+
+        $("customWrap")
+          .classList
+          .add("hidden");
+
+
+        updateAll();
+
+
+        showToast(
+          "Card has been reset."
+        );
+
+      }
+    );
+
+
+  /* ==========================================
+     LIGHT / DARK MODE
+     ========================================== */
+
+  $("modeBtn")
+    .addEventListener(
+      "click",
+      function() {
+
+        state.lightMode =
+          !state.lightMode;
+
+
+        if (state.lightMode) {
+
+          document.body.style.background =
+            "linear-gradient(135deg,#f8fafc,#e0f2fe)";
+
+          document.body.style.color =
+            "#18181b";
+
+          this.textContent =
+            "🌙 Dark";
+
+          document
+            .querySelectorAll(".glass")
+            .forEach(element => {
+
+              element.style.background =
+                "rgba(255,255,255,.65)";
+
+              element.style.borderColor =
+                "rgba(0,0,0,.08)";
+
+            });
+
+        }
+
+        else {
+
+          document.body.style.background = "";
+
+          document.body.style.color =
+            "#ffffff";
+
+          this.textContent =
+            "☀️ Light";
+
+          document
+            .querySelectorAll(".glass")
+            .forEach(element => {
+
+              element.style.background = "";
+
+              element.style.borderColor = "";
+
+            });
+
+        }
+
+      }
+    );
+
+
+  /* ==========================================
+     UPDATE EVERYTHING
+  ========================================== */
+
+  function updateAll() {
+
+    updateSelections();
+
+    updatePreview();
+
+  }
+    /* ==========================================
+     DOWNLOAD CARD AS PNG
+     ========================================== */
+
+  $("downloadBtn")
+    .addEventListener(
+      "click",
+      async function() {
+
+        const button = this;
+
+        const oldText =
+          button.textContent;
+
+        try {
+
+          button.disabled = true;
+
+          button.textContent =
+            "⏳ Generating...";
+
+
+          if (
+            typeof html2canvas ===
+            "undefined"
+          ) {
+
+            throw new Error(
+              "html2canvas not loaded"
+            );
+
+          }
+
+
+          /*
+           * Create high resolution canvas.
+           * scale: 3 gives a sharp PNG.
+           */
+
+          const canvas =
+            await html2canvas(
+              card,
+              {
+                scale: 3,
+
+                useCORS: true,
+
+                allowTaint: false,
+
+                backgroundColor: null,
+
+                logging: false,
+
+                imageTimeout: 15000
+              }
+            );
+
+
+          /* Convert canvas to PNG */
+
+          const image =
+            canvas.toDataURL(
+              "image/png",
+              1.0
+            );
+
+
+          /* Create download link */
+
+          const link =
+            document.createElement("a");
+
+
+          const title =
+            $("cardTitle")
+              .textContent
+              .trim();
+
+
+          const sender =
+            $("sender")
+              .value
+              .trim();
+
+
+          link.download =
+            `${slug(title)}-${slug(sender || "WishCraft")}.png`;
+
+
+          link.href = image;
+
+
+          document.body.appendChild(
+            link
+          );
+
+
+          link.click();
+
+
+          link.remove();
+
+
+          showToast(
+            "🎉 Card downloaded successfully!"
+          );
+
+        }
+
+        catch (error) {
+
+          console.error(
+            "Download error:",
+            error
+          );
+
+          showToast(
+            "Unable to download card. Please try again."
+          );
+
+        }
+
+        finally {
+
+          button.disabled = false;
+
+          button.textContent =
+            oldText;
+
+        }
+
+      }
+    );
+
+
+  /* ==========================================
+     CREATE SHARE TEXT
+     ========================================== */
+
+  function getShareText() {
+
+    const title =
+      $("cardTitle")
+        .textContent
+        .trim();
+
+
+    const recipient =
+      $("recipient")
+        .value
+        .trim();
+
+
+    const message =
+      $("message")
+        .value
+        .trim();
+
+
+    const sender =
+      $("sender")
+        .value
+        .trim();
+
+
+    const date =
+      $("date")
+        .value;
+
+
+    let text =
+      `${title}!\n\n`;
+
+
+    if (recipient) {
+
+      text +=
+        `Dear ${recipient},\n\n`;
+
+    }
+
+
+    text +=
+      `${message}\n`;
+
+
+    if (date) {
+
+      text +=
+        `\n${prettyDate(date)}\n`;
+
+    }
+
+
+    if (sender) {
+
+      text +=
+        `\nCreated with ❤️ by ${sender}`;
+
+    }
+
+
+    return text;
+
+  }
+
+
+  /* ==========================================
+     WHATSAPP SHARE
+     ========================================== */
+
+  $("whatsappBtn")
+    .addEventListener(
+      "click",
+      function() {
+
+        const text =
+          getShareText();
+
+
+        const url =
+          "https://wa.me/?text=" +
+          encodeURIComponent(text);
+
+
+        /*
+         * Open WhatsApp share page.
+         * Works on mobile and desktop.
+         */
+
+        window.open(
+          url,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
+      }
+    );
+
+
+  /* ==========================================
+     NATIVE SHARE
+     ========================================== */
+
+  $("shareBtn")
+    .addEventListener(
+      "click",
+      async function() {
+
+        const text =
+          getShareText();
+
+
+        /*
+         * Check Web Share API support
+         */
+
+        if (
+          navigator.share
+        ) {
+
+          try {
+
+            await navigator.share({
+
+              title:
+                $("cardTitle").textContent,
+
+              text: text
+
+            });
+
+
+            showToast(
+              "Shared successfully ❤️"
+            );
+
+          }
+
+          catch (error) {
+
+            /*
+             * User cancelled share dialog.
+             * No error toast required.
+             */
+
+            if (
+              error.name !==
+              "AbortError"
+            ) {
+
+              showToast(
+                "Sharing failed."
+              );
+
+            }
+
+          }
+
+        }
+
+        else {
+
+          /*
+           * Fallback: copy text.
+           */
+
+          try {
+
+            await navigator.clipboard.writeText(
+              text
+            );
+
+
+            showToast(
+              "Share text copied to clipboard!"
+            );
+
+          }
+
+          catch (error) {
+
+            /*
+             * Older browser fallback
+             */
+
+            const textarea =
+              document.createElement(
+                "textarea"
+              );
+
+            textarea.value =
+              text;
+
+            textarea.style.position =
+              "fixed";
+
+            textarea.style.opacity =
+              "0";
+
+            document.body.appendChild(
+              textarea
+            );
+
+            textarea.select();
+
+            document.execCommand(
+              "copy"
+            );
+
+            textarea.remove();
+
+
+            showToast(
+              "Share text copied!"
+            );
+
+          }
+
+        }
+
+      }
+    );
+
+
+  /* ==========================================
+     INITIALIZE FESTIVAL OPTIONS
+     ========================================== */
+
+  renderFestivalButtons();
+
+
+  /* ==========================================
+     INITIALIZE FRAME OPTIONS
+     ========================================== */
+
+  renderOptions(
+    "frameOptions",
+    frames,
+    "frame"
+  );
+
+
+  /* ==========================================
+     INITIALIZE FONT OPTIONS
+     ========================================== */
+
+  renderOptions(
+    "fontOptions",
+    fonts,
+    "font"
+  );
+
+
+  /* ==========================================
+     INITIALIZE THEME OPTIONS
+     ========================================== */
+
+  renderOptions(
+    "themeOptions",
+    themes,
+    "theme"
+  );
+
+
+  /* ==========================================
+     INITIAL DEFAULT VALUES
+     ========================================== */
+
+  $("message").value =
+    festivals[0][3];
+
+
+  $("date").value =
+    localDateString();
+
+
+  $("todayCheck").checked =
+    true;
+
+
+  $("textColor").value =
+    state.textColor;
+
+
+  $("accentColor").value =
+    state.accentColor;
+
+
+  $("customWrap")
+    .classList
+    .add("hidden");
+
+
+  /* ==========================================
+     INITIAL UPDATE
+     ========================================== */
+
+  updateAll();
+
+
+  /* ==========================================
+     KEYBOARD ACCESSIBILITY
+     ========================================== */
+
+  document.addEventListener(
+    "keydown",
+    function(event) {
+
+      /*
+       * Escape can close custom event mode.
+       * We don't clear the event, just return
+       * focus to the festival selector.
+       */
+
+      if (
+        event.key === "Escape"
+      ) {
+
+        if (
+          !$("customWrap")
+            .classList
+            .contains("hidden")
+        ) {
+
+          $("customEvent").focus();
+
+        }
+
+      }
+
+    }
+  );
+
+
+  /* ==========================================
+     PREVENT DRAGGING PHOTO OUT
+     ========================================== */
+
+  $("cardPhoto")
+    .addEventListener(
+      "dragstart",
+      function(event) {
+
+        event.preventDefault();
+
+      }
+    );
+
+
+})();
+</script>
+
+
+</body>
+</html>
